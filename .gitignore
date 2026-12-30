@@ -1,0 +1,32 @@
+
+# Environment dan konfigurasi rahasia
+.env
+.env.*
+!.env.example
+
+# Dependency PHP Composer
+/vendor/
+
+# File log
+*.log
+/logs/
+
+# File sementara
+*.tmp
+*.temp
+*.bak
+*.swp
+*.cache
+
+# File sistem Windows
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Konfigurasi editor
+.vscode/
+.idea/
+
+# File hasil testing
+.phpunit.cache/
+coverage/

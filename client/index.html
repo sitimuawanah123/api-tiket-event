@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventTicket - Event Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b19;--surface:#11172b;--surface2:#171e36;--purple:#762cff;--purple2:#a34dff;--text:#f4f3ff;--muted:#a6aecb;--border:rgba(159,160,255,.14);--danger:#ff5277;--success:#24d69a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800}.brand span{color:var(--purple2)}.brand-icon,.avatar{display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--purple2));border-radius:12px}.brand-icon{width:42px;height:42px;font-size:22px}.avatar{width:31px;height:31px;border-radius:50%}
+.btn-primary{background:linear-gradient(110deg,#6024ed,#9b3dff);color:white;border:0;border-radius:10px;padding:12px 17px;font-weight:700}.btn-primary:hover{filter:brightness(1.15)}.btn-primary:disabled{opacity:.5;cursor:not-allowed}.btn-secondary{background:#303b59;color:white;border:1px solid var(--border);border-radius:9px;padding:10px 14px}.btn-small{padding:7px 10px;border:0;border-radius:7px;font-size:10px;font-weight:700;color:white;margin:2px}.btn-edit{background:#bd7a20}.btn-delete{background:#d83d61}
+.message{padding:12px 15px;border-radius:10px;margin:15px 0;background:#202d50;color:#dce4ff;font-size:12px;overflow-wrap:anywhere}.message.success{background:#103c32;color:#78eac2}.message.error{background:#4a1c2b;color:#ff9bb1}
+.field{margin-bottom:16px}.field label{display:block;font-size:12px;margin-bottom:7px;color:#d8d9ef;font-weight:600}.field input,.field select,.search-row input,.search-row select{width:100%;padding:12px 14px;background:#0c1225;color:white;border:1px solid var(--border);border-radius:10px;outline:none}.field input:focus,.field select:focus,.search-row input:focus{border-color:var(--purple2)}.field select option,.search-row select option{background:var(--surface)}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,#38206d,transparent 35%),radial-gradient(circle at 80% 80%,#172b69,transparent 35%),var(--bg)}.login-box{width:100%;max-width:450px;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:32px;box-shadow:0 20px 70px #0008}.login-box h2{margin:28px 0 8px}.login-description,.login-note{color:var(--muted);font-size:12px;line-height:1.7}.btn-login{width:100%}.login-note{text-align:center;margin-top:20px}.auth-switch{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}.auth-switch button{background:none;border:0;color:#c39aff;font-weight:700}
+.user-navbar{min-height:75px;padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#090d1df5;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}.nav-menu{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.nav-link{border:0;background:transparent;color:#d3d6ec;padding:11px 13px;border-radius:10px;font-size:12px;font-weight:600}.nav-link:hover,.nav-link.active{background:linear-gradient(110deg,#5320d7,#812cff);color:white}.profile-chip,.admin-user{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:30px;padding:7px 12px;background:var(--surface);font-size:12px}
+.user-main{max-width:1550px;margin:auto;padding:0 4% 35px}.hero{min-height:290px;margin:0 -4.3%;padding:50px 8.3%;display:flex;align-items:center;background:linear-gradient(90deg,#080b19 5%,#080b19eF 36%,#080b1933),radial-gradient(circle at 80% 40%,#7433df,#182354 45%,#080b19 75%);border-bottom:1px solid var(--border)}.hero-content{max-width:590px}.hero h1{font-size:clamp(30px,4vw,50px);line-height:1.15;margin:0 0 14px}.gradient-text{background:linear-gradient(90deg,#9b55ff,#d38aff);-webkit-background-clip:text;color:transparent}.hero p{color:#c0c8e7;line-height:1.8;font-size:13px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 18px}.section-heading h2{font-size:21px;margin:0}.section-heading p{color:var(--muted);font-size:12px;margin:7px 0 0}.search-row{display:grid;grid-template-columns:1fr 220px auto;gap:12px;margin:20px 0}.event-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.event-card,.order-card{background:linear-gradient(145deg,#171f39,#101629);border:1px solid var(--border);border-radius:15px;overflow:hidden}.event-card:hover{transform:translateY(-4px);border-color:#9953ff}.event-cover{height:145px;display:grid;place-items:center;position:relative}.cover-icon{font-size:60px}.cover-seminar{background:radial-gradient(circle,#2860c8,#101d49 70%)}.cover-musik{background:radial-gradient(circle,#d34cff,#6020a4 70%)}.cover-workshop{background:radial-gradient(circle,#148eaa,#123b68 70%)}.cover-pameran{background:radial-gradient(circle,#2f9c73,#155044 70%)}.cover-default{background:radial-gradient(circle,#7446cf,#24234e 70%)}.category-label{position:absolute;top:12px;left:12px;padding:6px 10px;border-radius:20px;background:#160d37cc;font-size:10px}.event-info{padding:15px}.event-info h3{font-size:14px;line-height:1.5;margin:0 0 12px}.event-meta{display:flex;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:10px;margin-bottom:14px}.event-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.event-price,.order-total{color:#bd83ff;font-weight:800}.btn-detail{background:linear-gradient(110deg,#6024ed,#983dff);color:white;border:0;border-radius:8px;padding:9px 11px;font-size:10px;font-weight:700}.empty-state{padding:35px;text-align:center;border:1px dashed var(--border);border-radius:14px;color:var(--muted);grid-column:1/-1}.user-footer{border-top:1px solid var(--border);padding:22px 4%;margin-top:35px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:10px;background:#0b1021}
+.profile-page{padding:30px 0 10px;min-height:420px}.profile-heading{margin:0 0 22px}.profile-heading h2{font-size:25px;margin:0 0 8px}.profile-heading p{color:var(--muted);font-size:12px;margin:0}.profile-banner{display:flex;align-items:center;gap:20px;padding:25px;background:linear-gradient(120deg,#24134d,#171e3b 65%,#12234a);border:1px solid var(--border);border-radius:18px;margin-bottom:20px}.profile-avatar-large{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:50%;font-size:31px;background:linear-gradient(135deg,#6024ed,#b45cff);border:3px solid #ffffff24}.profile-banner h3{font-size:20px;margin:0 0 7px}.profile-banner p{color:#c5c9e2;font-size:12px;margin:0 0 10px}.profile-role{display:inline-block;background:#8b4bff35;color:#d9baff;border:1px solid #a56bff55;padding:6px 11px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.profile-info-card{padding:19px;background:linear-gradient(145deg,#171f39,#101629);border:1px solid var(--border);border-radius:14px}.profile-info-card small{display:block;color:var(--muted);font-size:10px;margin-bottom:9px}.profile-info-card strong{font-size:13px;overflow-wrap:anywhere}.profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.profile-admin-banner{display:flex;align-items:center;gap:17px;margin-bottom:20px}.profile-admin-banner .profile-avatar-large{width:65px;height:65px;flex-basis:65px}.profile-admin-banner h2{margin:0 0 6px}.profile-admin-banner p{color:var(--muted);font-size:12px;margin:0}@media(max-width:700px){.profile-details{grid-template-columns:1fr}.profile-banner{align-items:flex-start;flex-direction:column}.user-navbar{flex-wrap:wrap}.nav-menu{order:3;width:100%;overflow-x:auto}}
+.admin-layout{min-height:100vh;display:grid;grid-template-columns:235px minmax(0,1fr)}.sidebar{background:#0d1225;border-right:1px solid var(--border);padding:22px 16px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}.sidebar .brand{padding:0 8px 28px;font-size:20px}.sidebar-label{color:#737f9f;font-size:10px;font-weight:700;letter-spacing:1px;padding:12px}.sidebar-link{display:flex;align-items:center;gap:10px;padding:12px;border:0;border-radius:10px;color:#aab3ce;background:transparent;text-align:left;font-size:11px;font-weight:600;width:100%;margin-bottom:4px}.sidebar-link:hover,.sidebar-link.active{color:white;background:#6930c94d}.sidebar-link.active{border-left:3px solid #a45bff}.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:14px}.admin-content{min-width:0;padding:24px}.admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}.admin-topbar h1{font-size:22px;margin:0}.admin-topbar p{color:var(--muted);font-size:11px;margin:7px 0 0}.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}.stat-card,.admin-panel{background:linear-gradient(145deg,#171e38,#11172b);border:1px solid var(--border);border-radius:15px;padding:19px;margin-bottom:20px}.stat-icon{font-size:21px;margin-bottom:12px}.stat-card p{font-size:11px;color:var(--muted);margin:0 0 7px}.stat-card h2{font-size:26px;margin:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel-heading h2{font-size:16px;margin:0}.panel-heading p{font-size:11px;color:var(--muted);margin:6px 0 0}.table-wrapper{width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th{background:#1a2340;color:#cbd3f0;padding:13px 10px;text-align:left;font-size:10px;white-space:nowrap}td{border-bottom:1px solid var(--border);padding:12px 10px;font-size:10px;color:#dce1f6}td .status-select{min-width:120px}.status-select{padding:8px;background:#0c1225;color:white;border:1px solid var(--border);border-radius:7px}.badge{display:inline-block;padding:5px 8px;background:#39236c;color:#d9baff;border-radius:6px;font-size:9px}.admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-form-grid .field{margin:0}.admin-form-grid .full{grid-column:1/-1}.admin-page{display:none}.admin-page.active{display:block}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-box{width:100%;max-width:500px;max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:23px}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.modal-head h2{font-size:17px;margin:0}.modal-close{border:0;background:#27314e;color:white;border-radius:8px;padding:7px 10px}.status-menunggu{color:#ffc76c}.status-dikonfirmasi,.status-selesai{color:#5ce4b5}.status-dibatalkan{color:#ff7895}
+
+/* Tampilan detail pesanan di bawah kartu */
+.order-detail-panel{margin:0 15px 15px;padding:17px;background:#0c1225;border:1px solid rgba(159,160,255,.2);border-radius:12px;animation:detailMuncul .2s ease}
+.order-detail-panel h4{margin:0 0 13px;font-size:13px;color:#d8c0ff}
+.order-detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.order-detail-item{padding:11px 12px;background:#171e36;border-radius:9px;min-width:0}
+.order-detail-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.order-detail-item strong{font-size:12px;overflow-wrap:anywhere}
+.order-detail-close{margin-top:14px}
+@keyframes detailMuncul{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:1000px){.event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-layout{grid-template-columns:190px minmax(0,1fr)}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.admin-layout{display:block}.sidebar{position:relative;height:auto;min-height:0}.sidebar-bottom{margin-top:15px}.admin-content{padding:17px}.stats-grid,.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .full{grid-column:auto}.search-row{grid-template-columns:1fr}.event-grid{grid-template-columns:1fr}.hero{padding:35px 7%;min-height:240px}.order-detail-list{grid-template-columns:1fr}}
+
+/* ===== DETAIL EVENT SPOTLIGHT ===== */
+.event-grid{overflow:visible;position:relative}
+.event-card{position:relative;overflow:hidden;transform-origin:center center;transition:transform .32s ease,filter .32s ease,opacity .32s ease,box-shadow .32s ease,border-color .32s ease}
+body.detail-mode{overflow-x:hidden}
+body.detail-mode::before{content:"";position:fixed;inset:0;background:rgba(3,5,18,.58);backdrop-filter:blur(3px);z-index:30;pointer-events:none}
+body.detail-mode .event-card:not(.detail-focus){filter:blur(4px) brightness(.38);opacity:.48;transform:scale(.97)}
+body.detail-mode .event-card.detail-focus{z-index:60;transform:scale(1.055);filter:none;opacity:1;border-color:#a855f7;box-shadow:0 0 0 2px #a855f7,0 22px 65px rgba(124,58,237,.42)}
+.event-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-event-detail{background:#303b59;color:white;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:10px;font-weight:700}
+.btn-event-detail:hover{background:#414e70}
+.event-description{margin-top:14px;padding:15px;background:#0b1021;border:1px solid rgba(168,85,247,.65);border-radius:11px;animation:spotlightMasuk .25s ease}
+.event-description h4{margin:0 0 9px;color:#d8b4fe;font-size:13px}
+.event-description p{margin:0;color:#e2e8f0;font-size:11px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes spotlightMasuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){body.detail-mode .event-card.detail-focus{transform:scale(1.015)}}
+
+</style>
+</head>
+<body>
+
+<section id="halamanLogin" class="login-screen">
+<div class="login-box">
+<div class="brand"><div class="brand-icon">✦</div><div>Event<span>Ticket</span></div></div>
+<h2 id="judulLogin">Masuk ke EventTicket</h2>
+<p class="login-description">Pesan tiket event favoritmu dengan mudah dan aman.</p>
+<div id="pesanLogin"></div>
+
+<form id="formLogin" onsubmit="event.preventDefault();login()">
+<div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" required></div>
+<div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+<button class="btn-primary btn-login" type="submit">Masuk</button>
+</form>
+
+<form id="formDaftar" class="hidden" onsubmit="event.preventDefault();daftar()">
+<div class="field"><label>Nama Lengkap</label><input id="daftarNama" required maxlength="100"></div>
+<div class="field"><label>Username</label><input id="daftarUsername" required maxlength="50"></div>
+<div class="field"><label>Email</label><input id="daftarEmail" type="email" required maxlength="100"></div>
+<div class="field"><label>Password</label><input id="daftarPassword" type="password" required minlength="8"></div>
+<button class="btn-primary btn-login" type="submit">Daftar Akun</button>
+</form>
+
+<div class="auth-switch"><span id="teksSwitch">Belum punya akun?</span> <button type="button" onclick="gantiFormAuth()">Daftar sekarang</button></div>
+<div class="login-note">Event Lebih Dekat, Bersama EventTicket</div>
+</div>
+</section>
+
+<section id="halamanUser" class="hidden">
+<header class="user-navbar">
+<div class="brand"><div class="brand-icon">✦</div><div>Event<span>Ticket</span></div></div>
+<nav class="nav-menu">
+<button class="nav-link active" onclick="bukaBeranda()">Beranda</button>
+<button class="nav-link" onclick="bukaEvent()">Jelajahi Event</button>
+<button class="nav-link" onclick="bukaRiwayatPesanan()">Riwayat Pemesanan</button>
+<button class="nav-link" onclick="lihatProfil()">Profil Saya</button>
+</nav>
+<button class="profile-chip" onclick="lihatProfil()"><span class="avatar">♙</span><span id="namaUser">Pengguna</span></button>
+</header>
+
+<main class="user-main">
+<section id="beranda">
+<div class="hero">
+<div class="hero-content">
+<h1>Temukan Event <span class="gradient-text">Favoritmu</span></h1>
+<p>Dapatkan informasi event menarik, mulai dari seminar, konser, workshop, hingga berbagai kegiatan kreativitas.</p>
+<button class="btn-primary" onclick="bukaEvent()">✦ Jelajahi Event →</button>
+</div>
+</div>
+<div class="section-heading">
+<div><h2>Event Pilihan</h2><p>Temukan kegiatan menarik yang sesuai dengan minatmu.</p></div>
+<button class="btn-secondary" onclick="bukaEvent()">Lihat Semua</button>
+</div>
+<div id="eventUnggulan" class="event-grid"></div>
+</section>
+
+<section id="bagianEvent" class="hidden">
+<div class="section-heading"><div><h2>Jelajahi Event</h2><p>Pilih event yang ingin kamu ikuti.</p></div></div>
+<div class="search-row">
+<input id="cariEvent" placeholder="Cari nama event..." oninput="renderTiket()">
+<select id="filterKategori" onchange="renderTiket()">
+<option value="">Semua kategori</option>
+<option>Seminar</option><option>Musik</option><option>Workshop</option><option>Pameran</option>
+</select>
+<button class="btn-secondary" onclick="muatData()">Refresh</button>
+</div>
+<div id="daftarEvent" class="event-grid"></div>
+</section>
+
+<section id="bagianRiwayat" class="hidden">
+<div class="section-heading">
+<div><h2>Riwayat Pemesanan</h2><p>Daftar tiket event yang sudah kamu pesan.</p></div>
+<button class="btn-primary" onclick="muatRiwayatPesanan()">↻ Refresh</button>
+</div>
+<div id="daftarRiwayatPesanan" class="event-grid"></div>
+</section>
+
+<section id="bagianProfil" class="hidden profile-page">
+<div class="profile-heading"><h2>Profil Saya</h2><p>Kelola dan lihat informasi akun EventTicket kamu.</p></div>
+<div class="profile-banner">
+<div class="profile-avatar-large">♙</div>
+<div><h3 id="profilNama">Nama Pengguna</h3><p id="profilEmail">email@example.com</p><span class="profile-role" id="profilRole">PEMBELI</span></div>
+</div>
+<div class="profile-details">
+<div class="profile-info-card"><small>NAMA LENGKAP</small><strong id="profilNamaDetail">-</strong></div>
+<div class="profile-info-card"><small>USERNAME</small><strong id="profilUsername">-</strong></div>
+<div class="profile-info-card"><small>EMAIL</small><strong id="profilEmailDetail">-</strong></div>
+<div class="profile-info-card"><small>JENIS AKUN</small><strong id="profilRoleDetail">-</strong></div>
+</div>
+<div class="profile-actions">
+<button class="btn-secondary" onclick="bukaBeranda()">⌂ Kembali ke Beranda</button>
+<button class="btn-primary" onclick="logout()">Keluar Akun</button>
+</div>
+</section>
+</main>
+
+<footer class="user-footer">
+<div class="brand"><div class="brand-icon" style="width:32px;height:32px;font-size:16px">✦</div><div>Event<span>Ticket</span></div></div>
+<div>Event Lebih Dekat, Bersama EventTicket</div>
+<div>© 2026 EventTicket. All rights reserved.</div>
+</footer>
+</section>
+
+<section id="halamanAdmin" class="hidden">
+<div class="admin-layout">
+<aside class="sidebar">
+<div class="brand"><div class="brand-icon">✦</div><div>Event<span>Ticket</span></div></div>
+<div class="sidebar-label">MENU UTAMA</div>
+<button class="sidebar-link active" data-page="dashboard" onclick="bukaAdmin('dashboard')">▦ Dashboard</button>
+<button class="sidebar-link" data-page="tiketAdmin" onclick="bukaAdmin('tiketAdmin')">▣ Kelola Tiket</button>
+<button class="sidebar-link" data-page="pesananAdmin" onclick="bukaAdmin('pesananAdmin')">▤ Data Pemesanan</button>
+<button class="sidebar-link" data-page="usersAdmin" onclick="bukaAdmin('usersAdmin')">♙ Manajemen Pengguna</button>
+<button class="sidebar-link" data-page="logAdmin" onclick="bukaAdmin('logAdmin')">◷ Log API</button>
+<div class="sidebar-bottom">
+<button class="sidebar-link" data-page="profilAdmin" onclick="lihatProfilAdmin()">♙ Profil Saya</button>
+<button class="sidebar-link" onclick="logout()">↪ Keluar</button>
+</div>
+</aside>
+
+<main class="admin-content">
+<div class="admin-topbar">
+<div><h1 id="judulAdmin">Dashboard</h1><p>Kelola EventTicket dengan mudah.</p></div>
+<div class="admin-user"><span class="avatar">♙</span><span id="namaAdmin">Admin</span></div>
+</div>
+
+<section id="dashboard" class="admin-page active">
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon">▣</div><p>Total Tiket Event</p><h2 id="statTiket">0</h2></div>
+<div class="stat-card"><div class="stat-icon">▤</div><p>Total Pemesanan</p><h2 id="statPesanan">0</h2></div>
+<div class="stat-card"><div class="stat-icon">♙</div><p>Total Pengguna</p><h2 id="statUsers">0</h2></div>
+</div>
+<div class="admin-panel">
+<div class="panel-heading"><div><h2>Ringkasan Sistem</h2><p>Informasi singkat data aplikasi.</p></div><button class="btn-secondary" onclick="muatData()">↻ Refresh</button></div>
+<div id="pesanAdmin"></div>
+<p style="font-size:12px;color:var(--muted)">Gunakan menu di sebelah kiri untuk mengelola tiket, pemesanan, pengguna, dan log API.</p>
+</div>
+</section>
+
+<section id="tiketAdmin" class="admin-page">
+<div class="admin-panel">
+<div class="panel-heading"><div><h2>Data Tiket Event</h2><p>Tambah, ubah, dan hapus tiket event.</p></div><button class="btn-primary" onclick="bukaFormTiket()">+ Tambah Tiket</button></div>
+<div class="table-wrapper"><table><thead><tr><th>ID</th><th>Kode</th><th>Nama Event</th><th>Kategori</th><th>Tanggal</th><th>Harga</th><th>Kuota</th><th>Aksi</th></tr></thead><tbody id="tabelTiket"></tbody></table></div>
+</div>
+</section>
+
+<section id="pesananAdmin" class="admin-page">
+<div class="admin-panel">
+<div class="panel-heading"><div><h2>Data Pemesanan</h2><p>Kelola status pemesanan tiket.</p></div><button class="btn-secondary" onclick="muatPesananAdmin()">↻ Refresh</button></div>
+<div class="table-wrapper"><table><thead><tr><th>Kode Pemesanan</th><th>Pembeli</th><th>Event</th><th>Jumlah</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tabelPesananAdmin"></tbody></table></div>
+</div>
+</section>
+
+<section id="usersAdmin" class="admin-page">
+<div class="admin-panel">
+<div class="panel-heading"><div><h2>Manajemen Pengguna</h2><p>Atur role Admin, Panitia, dan Pembeli.</p></div><button class="btn-secondary" onclick="muatUsers()">↻ Refresh</button></div>
+<div class="table-wrapper"><table><thead><tr><th>ID</th><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>Aksi</th></tr></thead><tbody id="tabelUsers"></tbody></table></div>
+</div>
+</section>
+
+<section id="logAdmin" class="admin-page">
+<div class="admin-panel">
+<div class="panel-heading"><div><h2>Log API</h2><p>Riwayat permintaan API yang tercatat.</p></div><button class="btn-secondary" onclick="muatLog()">↻ Refresh</button></div>
+<div class="table-wrapper"><table><thead><tr><th>Waktu</th><th>Username</th><th>Method</th><th>Path</th><th>Status</th><th>Durasi (ms)</th><th>IP</th></tr></thead><tbody id="tabelLog"></tbody></table></div>
+</div>
+</section>
+
+<section id="profilAdmin" class="admin-page">
+<div class="admin-panel">
+<div class="profile-admin-banner"><div class="profile-avatar-large">♙</div><div><h2 id="profilNamaAdmin">Admin</h2><p>Informasi akun pengelola EventTicket</p></div></div>
+<div class="profile-details">
+<div class="profile-info-card"><small>NAMA LENGKAP</small><strong id="profilNamaAdminDetail">-</strong></div>
+<div class="profile-info-card"><small>USERNAME</small><strong id="profilUsernameAdmin">-</strong></div>
+<div class="profile-info-card"><small>EMAIL</small><strong id="profilEmailAdmin">-</strong></div>
+<div class="profile-info-card"><small>JENIS AKUN</small><strong id="profilRoleAdmin">-</strong></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</section>
+
+<div id="modalTiket" class="modal" onclick="tutupModalTiketLuar(event)">
+<div class="modal-box">
+<div class="modal-head"><h2 id="judulFormTiket">Tambah Tiket</h2><button class="modal-close" onclick="tutupModalTiket()">✕</button></div>
+<form id="formTiket" onsubmit="event.preventDefault();simpanTiket()">
+<input type="hidden" id="tiketId">
+<div class="admin-form-grid">
+<div class="field"><label>Kode Tiket</label><input id="kodeTiket" required maxlength="30"></div>
+<div class="field"><label>Nama Event</label><input id="namaEvent" required maxlength="150"></div>
+<div class="field"><label>Kategori</label><select id="kategoriEvent" required><option value="">Pilih kategori</option><option>Seminar</option><option>Musik</option><option>Workshop</option><option>Pameran</option><option>Lainnya</option></select></div>
+<div class="field"><label>Tanggal Event</label><input id="tanggalEvent" type="date" required></div>
+<div class="field"><label>Lokasi</label><input id="lokasiEvent" required maxlength="150"></div>
+<div class="field"><label>Harga (Rp)</label><input id="hargaEvent" type="number" min="0" required></div>
+<div class="field"><label>Kuota</label><input id="kuotaEvent" type="number" min="0" required></div>
+<div class="field full"><label>Deskripsi Event</label><textarea id="deskripsiEvent" rows="4" maxlength="5000" placeholder="Jelaskan informasi, rangkaian kegiatan, fasilitas, dan hal menarik dari event ini..." style="width:100%;padding:12px 14px;background:#0c1225;color:white;border:1px solid var(--border);border-radius:10px;resize:vertical;font:inherit;line-height:1.6"></textarea><small style="display:block;color:var(--muted);font-size:10px;margin-top:6px">Maksimal 5.000 karakter.</small></div>
+</div>
+<div class="profile-actions"><button class="btn-primary" type="submit">Simpan Tiket</button><button class="btn-secondary" type="button" onclick="tutupModalTiket()">Batal</button></div>
+</form>
+</div>
+</div>
+
+<div id="modalPemesanan" class="modal" onclick="tutupModalPesananLuar(event)">
+<div class="modal-box">
+<div class="modal-head"><h2>Konfirmasi Pemesanan</h2><button class="modal-close" onclick="tutupModalPesanan()">✕</button></div>
+<input type="hidden" id="pesanTiketId">
+<h3 id="pesanNamaEvent"></h3>
+<p style="color:var(--muted);font-size:12px">Harga satuan: <b id="pesanHarga"></b> · Sisa kuota: <b id="pesanKuota"></b></p>
+<div class="field"><label>Jumlah Tiket</label><input type="number" id="jumlahPesan" min="1" max="10" value="1" oninput="hitungTotalPesanan()"></div>
+<div class="profile-info-card"><small>TOTAL PEMBAYARAN</small><strong id="totalPesanan">Rp0</strong></div>
+<div class="profile-actions"><button class="btn-primary" id="tombolKonfirmasiPesanan" onclick="buatPesanan()">Konfirmasi Pesanan</button><button class="btn-secondary" onclick="tutupModalPesanan()">Batal</button></div>
+</div>
+</div>
+
+<div id="notifikasi"></div>
+
+<script>
+const API = 'http://localhost:8001';
+
+let token = sessionStorage.getItem('eventticket_token') || '';
+let userLogin = JSON.parse(sessionStorage.getItem('eventticket_user') || 'null');
+let usernameLogin = userLogin?.username || '';
+let roleLogin = userLogin?.role || '';
+let dataTiket = [];
+let dataPesanan = [];
+let dataUsers = [];
+let dataLog = [];
+let tiketTerpilih = null;
+
+const rupiah = angka => 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+
+function tampilPesan(id, teks, tipe = 'success') {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = `<div class="message ${tipe}">${escapeHTML(teks)}</div>`;
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+async function api(path, options = {}) {
+    const headers = {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+    };
+
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const response = await fetch(API + path, {
+        ...options,
+        headers
+    });
+
+    const hasil = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            hasil.pesan || hasil.message || hasil.error ||
+            `Terjadi kesalahan HTTP ${response.status}`
+        );
+    }
+
+    return hasil;
+}
+
+function ambilHasil(data) {
+    return data?.hasil ?? data?.data ?? data;
+}
+
+function ambilArray(data) {
+    const hasil = ambilHasil(data);
+
+    if (Array.isArray(hasil)) return hasil;
+    if (Array.isArray(hasil?.data)) return hasil.data;
+    if (Array.isArray(hasil?.items)) return hasil.items;
+    if (Array.isArray(data?.data)) return data.data;
+
+    return [];
+}
+
+function gantiFormAuth() {
+    const login = document.getElementById('formLogin');
+    const daftar = document.getElementById('formDaftar');
+    const judul = document.getElementById('judulLogin');
+    const switchText = document.getElementById('teksSwitch');
+    const tombol = document.querySelector('.auth-switch button');
+
+    const sedangDaftar = !daftar.classList.contains('hidden');
+
+    login.classList.toggle('hidden', !sedangDaftar);
+    daftar.classList.toggle('hidden', sedangDaftar);
+
+    judul.textContent = sedangDaftar
+        ? 'Masuk ke EventTicket'
+        : 'Buat Akun EventTicket';
+
+    switchText.textContent = sedangDaftar
+        ? 'Belum punya akun?'
+        : 'Sudah punya akun?';
+
+    tombol.textContent = sedangDaftar
+        ? 'Daftar sekarang'
+        : 'Masuk sekarang';
+
+    document.getElementById('pesanLogin').innerHTML = '';
+}
+
+async function login() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+        const hasil = await api('/login', {
+            method: 'POST',
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = ambilHasil(hasil);
+        const jwt = data.token || hasil.token;
+        const pengguna = data.user || data.pengguna || hasil.user;
+
+        if (!jwt || !pengguna) {
+            throw new Error('Format respons login tidak sesuai. Periksa respons API.');
+        }
+
+        token = jwt;
+        userLogin = pengguna;
+        usernameLogin = pengguna.username || username;
+        roleLogin = String(pengguna.role || 'pembeli').toLowerCase();
+
+        sessionStorage.setItem('eventticket_token', token);
+        sessionStorage.setItem('eventticket_user', JSON.stringify(userLogin));
+
+        tampilkanAplikasi();
+    } catch (error) {
+        tampilPesan('pesanLogin', error.message, 'error');
+    }
+}
+
+async function daftar() {
+    const nama = document.getElementById('daftarNama').value.trim();
+    const username = document.getElementById('daftarUsername').value.trim();
+    const email = document.getElementById('daftarEmail').value.trim();
+    const password = document.getElementById('daftarPassword').value;
+
+    try {
+        const hasil = await api('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({ nama, username, email, password })
+        });
+
+        tampilPesan('pesanLogin', hasil.pesan || 'Pendaftaran berhasil. Silakan login.');
+        document.getElementById('formDaftar').reset();
+        gantiFormAuth();
+        document.getElementById('loginUsername').value = username;
+
+    } catch (error) {
+        tampilPesan('pesanLogin', error.message, 'error');
+    }
+}
+
+async function tampilkanAplikasi() {
+    document.getElementById('halamanLogin').classList.add('hidden');
+
+    if (['admin', 'panitia'].includes(roleLogin)) {
+        document.getElementById('halamanAdmin').classList.remove('hidden');
+        document.getElementById('halamanUser').classList.add('hidden');
+
+        document.getElementById('namaAdmin').textContent =
+            userLogin?.nama || usernameLogin;
+
+        await muatData();
+        bukaAdmin(roleLogin === 'admin' ? 'dashboard' : 'tiketAdmin');
+
+    } else {
+        document.getElementById('halamanUser').classList.remove('hidden');
+        document.getElementById('halamanAdmin').classList.add('hidden');
+
+        document.getElementById('namaUser').textContent =
+            userLogin?.nama || usernameLogin;
+
+        await muatData();
+        bukaBeranda();
+    }
+}
+
+function logout() {
+    token = '';
+    userLogin = null;
+    usernameLogin = '';
+    roleLogin = '';
+
+    sessionStorage.removeItem('eventticket_token');
+    sessionStorage.removeItem('eventticket_user');
+
+    document.getElementById('halamanAdmin').classList.add('hidden');
+    document.getElementById('halamanUser').classList.add('hidden');
+    document.getElementById('halamanLogin').classList.remove('hidden');
+
+    document.getElementById('formLogin').reset();
+    document.getElementById('pesanLogin').innerHTML = '';
+}
+
+function sembunyikanHalamanUser() {
+    ['beranda', 'bagianEvent', 'bagianRiwayat', 'bagianProfil']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+
+function aturNavAktif(tombol) {
+    document.querySelectorAll('.nav-link').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    if (tombol) tombol.classList.add('active');
+}
+
+function bukaBeranda() {
+    sembunyikanHalamanUser();
+    document.getElementById('beranda').classList.remove('hidden');
+    aturNavAktif(document.querySelectorAll('.nav-link')[0]);
+    renderTiket();
+}
+
+function bukaEvent() {
+    sembunyikanHalamanUser();
+    document.getElementById('bagianEvent').classList.remove('hidden');
+    aturNavAktif(document.querySelectorAll('.nav-link')[1]);
+    renderTiket();
+}
+
+function bukaRiwayatPesanan() {
+    sembunyikanHalamanUser();
+    document.getElementById('bagianRiwayat').classList.remove('hidden');
+    aturNavAktif(document.querySelectorAll('.nav-link')[2]);
+    muatRiwayatPesanan();
+}
+
+function lihatProfil() {
+    sembunyikanHalamanUser();
+    document.getElementById('bagianProfil').classList.remove('hidden');
+
+    const nama = userLogin?.nama || usernameLogin || '-';
+    const email = userLogin?.email || '-';
+    const role = roleLogin || 'pembeli';
+
+    document.getElementById('profilNama').textContent = nama;
+    document.getElementById('profilEmail').textContent = email;
+    document.getElementById('profilNamaDetail').textContent = nama;
+    document.getElementById('profilUsername').textContent = usernameLogin;
+    document.getElementById('profilEmailDetail').textContent = email;
+    document.getElementById('profilRole').textContent = role;
+    document.getElementById('profilRoleDetail').textContent = role;
+
+    aturNavAktif(document.querySelectorAll('.nav-link')[3]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function lihatProfilAdmin() {
+    bukaAdmin('profilAdmin');
+
+    const nama = userLogin?.nama || usernameLogin || '-';
+    const email = userLogin?.email || '-';
+
+    document.getElementById('profilNamaAdmin').textContent = nama;
+    document.getElementById('profilNamaAdminDetail').textContent = nama;
+    document.getElementById('profilUsernameAdmin').textContent = usernameLogin;
+    document.getElementById('profilEmailAdmin').textContent = email;
+    document.getElementById('profilRoleAdmin').textContent = roleLogin;
+}
+
+function bukaAdmin(id) {
+    const menuAdminKhusus = ['dashboard', 'pesananAdmin', 'usersAdmin', 'logAdmin'];
+
+    if (roleLogin === 'panitia' && menuAdminKhusus.includes(id)) {
+        id = 'tiketAdmin';
+    }
+
+    document.querySelectorAll('.admin-page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.querySelectorAll('.sidebar-link[data-page]').forEach(button => {
+        button.classList.toggle('active', button.dataset.page === id);
+    });
+
+    const halaman = document.getElementById(id);
+    if (halaman) halaman.classList.add('active');
+
+    const judul = {
+        dashboard: 'Dashboard',
+        tiketAdmin: 'Kelola Tiket',
+        pesananAdmin: 'Data Pemesanan',
+        usersAdmin: 'Manajemen Pengguna',
+        logAdmin: 'Log API',
+        profilAdmin: 'Profil Saya'
+    };
+
+    document.getElementById('judulAdmin').textContent =
+        judul[id] || 'EventTicket';
+
+    if (id === 'tiketAdmin') muatData();
+    if (id === 'pesananAdmin') muatPesananAdmin();
+    if (id === 'usersAdmin') muatUsers();
+    if (id === 'logAdmin') muatLog();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function muatData() {
+    try {
+        const hasil = await api('/tiket');
+        dataTiket = ambilArray(hasil);
+
+        renderTiket();
+
+        if (roleLogin === 'admin') {
+            document.getElementById('statTiket').textContent = dataTiket.length;
+        }
+    } catch (error) {
+        console.error('Gagal memuat tiket:', error);
+    }
+}
+
+function renderTiket() {
+    const pencarian = (
+        document.getElementById('cariEvent')?.value || ''
+    ).toLowerCase();
+
+    const kategori = document.getElementById('filterKategori')?.value || '';
+
+    const hasil = dataTiket.filter(tiket => {
+        const cocokNama = String(tiket.nama_event || '')
+            .toLowerCase().includes(pencarian);
+        const cocokKategori = !kategori || tiket.kategori === kategori;
+        return cocokNama && cocokKategori;
+    });
+
+    const buatKartu = tiket => {
+        const ikon = { Seminar: '🎓', Musik: '🎵', Workshop: '🛠️', Pameran: '🎨' };
+        const kelas = { Seminar: 'cover-seminar', Musik: 'cover-musik', Workshop: 'cover-workshop', Pameran: 'cover-pameran' };
+        const deskripsi = String(tiket.deskripsi || '').trim();
+
+        return `
+        <article class="event-card">
+            <div class="event-cover ${kelas[tiket.kategori] || 'cover-default'}">
+                <span class="category-label">${escapeHTML(tiket.kategori)}</span>
+                <span class="cover-icon">${ikon[tiket.kategori] || '🎟️'}</span>
+            </div>
+            <div class="event-info">
+                <h3>${escapeHTML(tiket.nama_event)}</h3>
+                <div class="event-meta">
+                    <span>📅 ${escapeHTML(tiket.tanggal)}</span>
+                    <span>📍 ${escapeHTML(tiket.lokasi)}</span>
+                    <span>🎟️ Kuota: ${escapeHTML(tiket.kuota)}</span>
+                </div>
+                <div class="event-bottom">
+                    <span class="event-price">${rupiah(tiket.harga)}</span>
+                </div>
+                <div class="event-actions">
+                    <button class="btn-event-detail" onclick="toggleDetailEvent(this)">Lihat Detail</button>
+                    <button class="btn-detail" onclick="bukaPesan(${Number(tiket.id)})">Pesan Tiket</button>
+                </div>
+                <div class="event-description hidden">
+                    <h4>Informasi Event</h4>
+                    <p>${deskripsi ? escapeHTML(deskripsi) : 'Deskripsi event belum ditambahkan oleh admin.'}</p>
+                </div>
+            </div>
+        </article>`;
+    };
+
+    const unggulan = document.getElementById('eventUnggulan');
+    const daftar = document.getElementById('daftarEvent');
+
+    if (unggulan) {
+        unggulan.innerHTML = dataTiket.slice(0, 4).map(buatKartu).join('') ||
+            '<div class="empty-state">Belum ada event tersedia.</div>';
+    }
+
+    if (daftar) {
+        daftar.innerHTML = hasil.map(buatKartu).join('') ||
+            '<div class="empty-state">Event tidak ditemukan.</div>';
+    }
+}
+
+
+function toggleDetailEvent(tombol) {
+    const kartu = tombol.closest('.event-card');
+    const panel = kartu?.querySelector('.event-description');
+    if (!kartu || !panel) return;
+
+    const sedangTerbuka = kartu.classList.contains('detail-focus');
+
+    document.querySelectorAll('.event-card.detail-focus').forEach(item => item.classList.remove('detail-focus'));
+    document.querySelectorAll('.event-description').forEach(item => item.classList.add('hidden'));
+    document.querySelectorAll('.btn-event-detail').forEach(item => item.textContent = 'Lihat Detail');
+    document.body.classList.remove('detail-mode');
+
+    if (!sedangTerbuka) {
+        kartu.classList.add('detail-focus');
+        panel.classList.remove('hidden');
+        tombol.textContent = 'Tutup Detail';
+        document.body.classList.add('detail-mode');
+        window.setTimeout(() => kartu.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    }
+}
+
+function bukaPesan(id) {
+    tiketTerpilih = dataTiket.find(t => Number(t.id) === Number(id));
+
+    if (!tiketTerpilih) {
+        alert('Data tiket tidak ditemukan.');
+        return;
+    }
+
+    if (Number(tiketTerpilih.kuota) <= 0) {
+        alert('Maaf, kuota tiket sudah habis.');
+        return;
+    }
+
+    document.getElementById('pesanTiketId').value = tiketTerpilih.id;
+    document.getElementById('pesanNamaEvent').textContent = tiketTerpilih.nama_event;
+    document.getElementById('pesanHarga').textContent = rupiah(tiketTerpilih.harga);
+    document.getElementById('pesanKuota').textContent = tiketTerpilih.kuota;
+    document.getElementById('jumlahPesan').value = 1;
+    document.getElementById('jumlahPesan').max =
+        Math.min(10, Number(tiketTerpilih.kuota));
+
+    hitungTotalPesanan();
+    document.getElementById('modalPemesanan').classList.add('show');
+}
+
+function hitungTotalPesanan() {
+    if (!tiketTerpilih) return;
+
+    const jumlah = Math.max(
+        1,
+        Number(document.getElementById('jumlahPesan').value || 1)
+    );
+
+    document.getElementById('totalPesanan').textContent =
+        rupiah(jumlah * Number(tiketTerpilih.harga));
+}
+
+function tutupModalPesanan() {
+    document.getElementById('modalPemesanan').classList.remove('show');
+}
+
+function tutupModalPesananLuar(event) {
+    if (event.target.id === 'modalPemesanan') tutupModalPesanan();
+}
+
+async function buatPesanan() {
+    const tiketId = Number(document.getElementById('pesanTiketId').value);
+    const jumlah = Number(document.getElementById('jumlahPesan').value);
+
+    if (!jumlah || jumlah < 1) {
+        alert('Jumlah tiket tidak valid.');
+        return;
+    }
+
+    const tombol = document.getElementById('tombolKonfirmasiPesanan');
+    tombol.disabled = true;
+
+    try {
+        const hasil = await api('/pemesanan', {
+            method: 'POST',
+            body: JSON.stringify({ tiket_id: tiketId, jumlah })
+        });
+
+        alert(hasil.pesan || 'Pemesanan berhasil dibuat.');
+        tutupModalPesanan();
+
+        await muatData();
+        await muatRiwayatPesanan();
+        bukaRiwayatPesanan();
+
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        tombol.disabled = false;
+    }
+}
+async function muatRiwayatPesanan() {
+    try {
+        const hasil = await api('/pemesanan');
+        dataPesanan = ambilArray(hasil);
+        renderRiwayatPesanan();
+    } catch (error) {
+        tampilPesan('daftarRiwayatPesanan', error.message, 'error');
+    }
+}
+
+function renderRiwayatPesanan() {
+    const tempat = document.getElementById('daftarRiwayatPesanan');
+
+    if (!tempat) return;
+
+    if (!dataPesanan.length) {
+        tempat.innerHTML =
+            '<div class="empty-state">Belum ada riwayat pemesanan.</div>';
+        return;
+    }
+
+    tempat.innerHTML = dataPesanan.map(p => `
+        <article class="order-card">
+            <div class="event-info">
+                <h3>${escapeHTML(p.nama_event || 'Event')}</h3>
+                <p class="event-price">${escapeHTML(p.kode_pemesanan || '-')}</p>
+                <div class="event-meta">
+                    <span>Jumlah tiket: ${escapeHTML(p.jumlah)}</span>
+                    <span>Tanggal pemesanan: ${escapeHTML(p.waktu_pemesanan || p.created_at || '-')}</span>
+                    <span>Status: <b>${escapeHTML(p.status || '-')}</b></span>
+                </div>
+                <div class="order-total">${rupiah(p.total_harga)}</div>
+                <div class="profile-actions">
+                    <button class="btn-secondary"
+                        id="tombolDetail${Number(p.id)}"
+                        onclick="lihatDetailPesanan(${Number(p.id)})">
+                        Lihat Detail
+                    </button>
+                    <button class="btn-primary"
+                        onclick="tampilkanQR(${Number(p.id)})">
+                        Tampilkan QR
+                    </button>
+                </div>
+            </div>
+
+            <div id="detailPesanan${Number(p.id)}"
+                class="order-detail-panel hidden">
+            </div>
+        </article>
+    `).join('');
+}
+
+function lihatDetailPesanan(id) {
+    const pesanan = dataPesanan.find(
+        p => Number(p.id) === Number(id)
+    );
+
+    const panel = document.getElementById(`detailPesanan${id}`);
+    const tombol = document.getElementById(`tombolDetail${id}`);
+
+    if (!pesanan || !panel || !tombol) return;
+
+    // Tutup detail pesanan lain agar tampilan tetap rapi.
+    document.querySelectorAll('.order-detail-panel').forEach(item => {
+        if (item.id !== panel.id) {
+            item.classList.add('hidden');
+        }
+    });
+
+    document.querySelectorAll('[id^="tombolDetail"]').forEach(item => {
+        if (item.id !== tombol.id) {
+            item.textContent = 'Lihat Detail';
+        }
+    });
+
+    // Jika detail sedang terbuka, tutup kembali.
+    if (!panel.classList.contains('hidden')) {
+        panel.classList.add('hidden');
+        tombol.textContent = 'Lihat Detail';
+        return;
+    }
+
+    // Informasi tambahan yang belum ditampilkan di kartu riwayat.
+    const rincian = [
+        ['Tanggal Event', pesanan.tanggal_event],
+        ['Lokasi', pesanan.lokasi],
+        ['Kategori', pesanan.kategori],
+        [
+            'Harga per Tiket',
+            pesanan.harga_satuan !== undefined
+                ? rupiah(pesanan.harga_satuan)
+                : null
+        ]
+    ].filter(([label, value]) =>
+        value !== undefined && value !== null && value !== ''
+    );
+
+    panel.innerHTML = `
+        <h4>Informasi Tambahan</h4>
+
+        <div class="order-detail-list">
+            ${
+                rincian.length
+                    ? rincian.map(([label, value]) => `
+                        <div class="order-detail-item">
+                            <small>${escapeHTML(label)}</small>
+                            <strong>${escapeHTML(value)}</strong>
+                        </div>
+                    `).join('')
+                    : `
+                        <p style="color:var(--muted);font-size:12px;margin:0">
+                            Informasi tambahan belum tersedia.
+                        </p>
+                    `
+            }
+        </div>
+
+        <button class="btn-secondary order-detail-close"
+            onclick="tutupDetailPesanan(${Number(id)})">
+            Tutup Detail
+        </button>
+    `;
+
+    panel.classList.remove('hidden');
+    // Tombol utama tetap bertuliskan Lihat Detail; penutupan dilakukan
+    // melalui tombol Tutup Detail di dalam panel.
+    tombol.textContent = 'Lihat Detail';
+}
+
+function tutupDetailPesanan(id) {
+    const panel = document.getElementById(`detailPesanan${id}`);
+    const tombol = document.getElementById(`tombolDetail${id}`);
+
+    if (panel) panel.classList.add('hidden');
+    if (tombol) tombol.textContent = 'Lihat Detail';
+}
+
+async function tampilkanQR(id) {
+    try {
+        const hasil = await api(`/pemesanan/${id}/qr`);
+        const data = ambilHasil(hasil);
+
+        const url = data.qr_url || data.url || data.qr;
+
+        if (url) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+            alert(hasil.pesan || 'QR Code belum tersedia.');
+        }
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* ===========================
+   KELOLA TIKET ADMIN
+=========================== */
+
+function bukaFormTiket(id = null) {
+    document.getElementById('formTiket').reset();
+    document.getElementById('tiketId').value = '';
+
+    if (id !== null) {
+        const tiket = dataTiket.find(
+            t => Number(t.id) === Number(id)
+        );
+
+        if (!tiket) {
+            alert('Data tiket tidak ditemukan.');
+            return;
+        }
+
+        document.getElementById('judulFormTiket').textContent = 'Edit Tiket';
+        document.getElementById('tiketId').value = tiket.id;
+        document.getElementById('kodeTiket').value = tiket.kode_tiket || '';
+        document.getElementById('namaEvent').value = tiket.nama_event || '';
+        document.getElementById('kategoriEvent').value = tiket.kategori || '';
+        document.getElementById('tanggalEvent').value = tiket.tanggal || '';
+        document.getElementById('lokasiEvent').value = tiket.lokasi || '';
+        document.getElementById('hargaEvent').value = tiket.harga || 0;
+        document.getElementById('kuotaEvent').value = tiket.kuota || 0;
+        document.getElementById('deskripsiEvent').value = tiket.deskripsi || '';
+
+    } else {
+        document.getElementById('judulFormTiket').textContent = 'Tambah Tiket';
+        document.getElementById('deskripsiEvent').value = '';
+    }
+
+    document.getElementById('modalTiket').classList.add('show');
+}
+
+function tutupModalTiket() {
+    document.getElementById('modalTiket').classList.remove('show');
+}
+
+function tutupModalTiketLuar(event) {
+    if (event.target.id === 'modalTiket') tutupModalTiket();
+}
+
+async function simpanTiket() {
+    const id = document.getElementById('tiketId').value;
+
+    const data = {
+        kode_tiket: document.getElementById('kodeTiket').value.trim(),
+        nama_event: document.getElementById('namaEvent').value.trim(),
+        kategori: document.getElementById('kategoriEvent').value,
+        tanggal: document.getElementById('tanggalEvent').value,
+        lokasi: document.getElementById('lokasiEvent').value.trim(),
+        harga: Number(document.getElementById('hargaEvent').value),
+        kuota: Number(document.getElementById('kuotaEvent').value),
+        deskripsi: document.getElementById('deskripsiEvent').value.trim()
+    };
+
+    try {
+        const hasil = await api(
+            id ? `/tiket/${id}` : '/tiket',
+            {
+                method: id ? 'PUT' : 'POST',
+                body: JSON.stringify(data)
+            }
+        );
+
+        alert(hasil.pesan || 'Data tiket berhasil disimpan.');
+
+        tutupModalTiket();
+        await muatData();
+        bukaAdmin('tiketAdmin');
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function hapusTiket(id) {
+    if (!confirm('Apakah kamu yakin ingin menghapus tiket ini?')) return;
+
+    try {
+        const hasil = await api(`/tiket/${id}`, {
+            method: 'DELETE'
+        });
+
+        alert(hasil.pesan || 'Tiket berhasil dihapus.');
+
+        await muatData();
+        bukaAdmin('tiketAdmin');
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function tampilkanTabelTiket() {
+    const tabel = document.getElementById('tabelTiket');
+
+    if (!tabel) return;
+
+    tabel.innerHTML = dataTiket.map(t => `
+        <tr>
+            <td>${escapeHTML(t.id)}</td>
+            <td>${escapeHTML(t.kode_tiket || '-')}</td>
+            <td>${escapeHTML(t.nama_event)}</td>
+            <td>${escapeHTML(t.kategori)}</td>
+            <td>${escapeHTML(t.tanggal)}</td>
+            <td>${rupiah(t.harga)}</td>
+            <td>${escapeHTML(t.kuota)}</td>
+            <td>
+                <button class="btn-small btn-edit"
+                    onclick="bukaFormTiket(${Number(t.id)})">
+                    Edit
+                </button>
+                <button class="btn-small btn-delete"
+                    onclick="hapusTiket(${Number(t.id)})">
+                    Hapus
+                </button>
+            </td>
+        </tr>
+    `).join('') ||
+    '<tr><td colspan="8">Belum ada data tiket.</td></tr>';
+}
+
+/* ===========================
+   DATA PEMESANAN ADMIN
+=========================== */
+
+async function muatPesananAdmin() {
+    try {
+        const hasil = await api('/pemesanan');
+        dataPesanan = ambilArray(hasil);
+
+        document.getElementById('statPesanan').textContent =
+            dataPesanan.length;
+
+        renderPesananAdmin();
+
+    } catch (error) {
+        console.error(error);
+        tampilPesan('pesanAdmin', error.message, 'error');
+    }
+}
+
+
+function renderPesananAdmin() {
+    const tabel = document.getElementById('tabelPesananAdmin');
+
+    if (!tabel) return;
+
+    tabel.innerHTML = dataPesanan.map(p => `
+        <tr>
+            <td>${escapeHTML(p.kode_pemesanan || '-')}</td>
+            <td>${escapeHTML(p.username || p.nama_pembeli || '-')}</td>
+            <td>${escapeHTML(p.nama_event || '-')}</td>
+            <td>${escapeHTML(p.jumlah)}</td>
+            <td>${rupiah(p.total_harga)}</td>
+            <td>
+                <select class="status-select" id="statusPesanan${Number(p.id)}">
+                    <option value="menunggu" ${p.status === 'menunggu' ? 'selected' : ''}>Menunggu</option>
+                    <option value="dikonfirmasi" ${p.status === 'dikonfirmasi' ? 'selected' : ''}>Dikonfirmasi</option>
+                    <option value="dibatalkan" ${p.status === 'dibatalkan' ? 'selected' : ''}>Dibatalkan</option>
+                    <option value="selesai" ${p.status === 'selesai' ? 'selected' : ''}>Selesai</option>
+                </select>
+            </td>
+            <td>
+                <button class="btn-small btn-edit"
+                    onclick="ubahStatusPesanan(${Number(p.id)})">
+                    Simpan
+                </button>
+            </td>
+        </tr>
+    `).join('') ||
+    '<tr><td colspan="7">Belum ada pemesanan.</td></tr>';
+}
+
+async function ubahStatusPesanan(id) {
+    const elemenStatus = document.getElementById(`statusPesanan${id}`);
+
+    if (!elemenStatus) {
+        alert('Status pemesanan tidak ditemukan.');
+        return;
+    }
+
+    const status = elemenStatus.value;
+
+    if (!confirm(`Ubah status pemesanan menjadi ${status}?`)) return;
+
+    try {
+        const hasil = await api(`/pemesanan/${id}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status })
+        });
+
+        alert(hasil.pesan || 'Status pemesanan berhasil diubah.');
+        await muatPesananAdmin();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* ===========================
+   MANAJEMEN PENGGUNA
+=========================== */
+
+async function muatUsers() {
+    try {
+        const hasil = await api('/users');
+        dataUsers = ambilArray(hasil);
+
+        document.getElementById('statUsers').textContent =
+            dataUsers.length;
+
+        renderUsers();
+
+    } catch (error) {
+        console.error(error);
+        tampilPesan('pesanAdmin', error.message, 'error');
+    }
+}
+
+function renderUsers() {
+    const tabel = document.getElementById('tabelUsers');
+
+    if (!tabel) return;
+
+    tabel.innerHTML = dataUsers.map(u => `
+        <tr>
+            <td>${escapeHTML(u.id)}</td>
+            <td>${escapeHTML(u.nama || '-')}</td>
+            <td>${escapeHTML(u.username)}</td>
+            <td>${escapeHTML(u.email || '-')}</td>
+            <td>
+                <select class="status-select" id="roleUser${Number(u.id)}">
+                    <option value="pembeli" ${u.role === 'pembeli' ? 'selected' : ''}>Pembeli</option>
+                    <option value="panitia" ${u.role === 'panitia' ? 'selected' : ''}>Panitia</option>
+                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                </select>
+            </td>
+            <td>
+                <button class="btn-small btn-edit"
+                    onclick="ubahRoleUser(${Number(u.id)})">
+                    Simpan Role
+                </button>
+            </td>
+        </tr>
+    `).join('') ||
+    '<tr><td colspan="6">Belum ada pengguna.</td></tr>';
+}
+
+async function ubahRoleUser(id) {
+    const role = document.getElementById(`roleUser${id}`).value;
+
+    if (!confirm(`Ubah role pengguna menjadi ${role}?`)) return;
+
+    try {
+        const hasil = await api(`/users/${id}/role`, {
+            method: 'PATCH',
+            body: JSON.stringify({ role })
+        });
+
+        alert(hasil.pesan || 'Role pengguna berhasil diubah.');
+        await muatUsers();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* ===========================
+   LOG API
+=========================== */
+
+async function muatLog() {
+    try {
+        const hasil = await api('/logs');
+        dataLog = ambilArray(hasil);
+        renderLog();
+
+    } catch (error) {
+        console.error(error);
+        tampilPesan('pesanAdmin', error.message, 'error');
+    }
+}
+
+function renderLog() {
+    const tabel = document.getElementById('tabelLog');
+
+    if (!tabel) return;
+
+    tabel.innerHTML = dataLog.map(log => `
+        <tr>
+            <td>${escapeHTML(log.waktu || '-')}</td>
+            <td>${escapeHTML(log.username || '-')}</td>
+            <td>${escapeHTML(log.method || '-')}</td>
+            <td>${escapeHTML(log.path || '-')}</td>
+            <td>${escapeHTML(log.status || '-')}</td>
+            <td>${escapeHTML(log.duration_ms ?? 0)}</td>
+            <td>${escapeHTML(log.ip || '-')}</td>
+        </tr>
+    `).join('') ||
+    '<tr><td colspan="7">Belum ada log API.</td></tr>';
+}
+
+/* ===========================
+   SINKRONISASI DASHBOARD
+=========================== */
+
+const renderTiketAsli = renderTiket;
+
+renderTiket = function() {
+    renderTiketAsli();
+
+    if (roleLogin === 'admin') {
+        tampilkanTabelTiket();
+    }
+};
+
+/* ===========================
+   INISIALISASI APLIKASI
+=========================== */
+
+async function periksaSesi() {
+    if (!token || !userLogin) {
+        document.getElementById('halamanLogin').classList.remove('hidden');
+        return;
+    }
+
+    try {
+        const hasil = await api('/me');
+        const data = ambilHasil(hasil);
+
+        userLogin = data.user || data.pengguna || data;
+
+        usernameLogin = userLogin.username || usernameLogin;
+        roleLogin = String(userLogin.role || roleLogin).toLowerCase();
+
+        sessionStorage.setItem(
+            'eventticket_user',
+            JSON.stringify(userLogin)
+        );
+
+        await tampilkanAplikasi();
+
+    } catch (error) {
+        console.error('Sesi tidak valid:', error);
+        logout();
+    }
+}
+
+/* ===========================
+   EVENT LISTENER
+=========================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('modalTiket').addEventListener(
+        'click',
+        tutupModalTiketLuar
+    );
+
+    document.getElementById('modalPemesanan').addEventListener(
+        'click',
+        tutupModalPesananLuar
+    );
+
+    periksaSesi();
+});
+
+/* ===========================
+   AKHIR APLIKASI
+=========================== */
+</script>
+</body>
+</html>

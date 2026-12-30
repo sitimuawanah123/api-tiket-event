@@ -1,0 +1,631 @@
+openapi: 3.0.3
+info:
+  title: API Tiket Event
+  version: 1.0.0
+  description: REST API penjualan tiket event dengan autentikasi JWT, pengelolaan tiket dan pemesanan, QR Code,
+    cuaca, serta logging.
+servers:
+- url: http://localhost:8001
+  description: Server lokal
+tags:
+- name: Authentication
+- name: Users
+- name: Tiket
+- name: Pemesanan
+- name: Integrasi Eksternal
+- name: Log
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+      description: Nomor halaman, minimal 1.
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 10
+      description: Jumlah data per halaman; backend membatasi maksimal 100.
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        pesan:
+          type: string
+          example: Data tidak valid
+    LoginRequest:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: admin123
+    RegisterRequest:
+      type: object
+      required:
+      - nama
+      - username
+      - email
+      - password
+      properties:
+        nama:
+          type: string
+          example: Pengguna Baru
+        username:
+          type: string
+          minLength: 4
+          maxLength: 30
+          pattern: ^[A-Za-z0-9]+$
+          example: pengguna01
+        email:
+          type: string
+          format: email
+          example: user@email.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: password123
+    RoleRequest:
+      type: object
+      required:
+      - role
+      properties:
+        role:
+          type: string
+          enum:
+          - admin
+          - panitia
+          - pembeli
+          example: panitia
+    TiketRequest:
+      type: object
+      required:
+      - kode_tiket
+      - nama_event
+      - kategori
+      - tanggal
+      - lokasi
+      - harga
+      - kuota
+      properties:
+        kode_tiket:
+          type: string
+          example: EVT010
+        nama_event:
+          type: string
+          example: Seminar Teknologi
+        kategori:
+          type: string
+          example: Seminar
+        tanggal:
+          type: string
+          format: date
+          example: '2027-01-15'
+        lokasi:
+          type: string
+          example: Semarang
+        harga:
+          type: number
+          example: 75000
+        kuota:
+          type: integer
+          example: 100
+        panitia_id:
+          type: integer
+          nullable: true
+          example: 2
+          description: Opsional. Untuk admin dapat menentukan ID panitia; jika pembuat adalah panitia, server otomatis
+            menggunakan ID akun panitia tersebut.
+    PemesananRequest:
+      type: object
+      required:
+      - tiket_id
+      - jumlah
+      properties:
+        tiket_id:
+          type: integer
+          example: 1
+        jumlah:
+          type: integer
+          minimum: 1
+          example: 2
+    StatusRequest:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - menunggu
+          - dikonfirmasi
+          - dibatalkan
+          - selesai
+          example: dikonfirmasi
+security:
+- BearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: Registrasi akun pembeli
+      description: Role akun baru ditentukan otomatis oleh server.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registrasi berhasil tanpa mengembalikan password.
+        '409':
+          description: Username atau email sudah digunakan.
+        '422':
+          description: Data registrasi tidak valid.
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Login pengguna
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil dan JWT diberikan.
+        '401':
+          description: Username atau password salah.
+        '422':
+          description: Data login tidak valid.
+        '429':
+          description: Terlalu banyak percobaan login.
+  /login:
+    post:
+      tags:
+      - Authentication
+      summary: Login endpoint kompatibilitas
+      deprecated: true
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil.
+        '401':
+          description: Kredensial salah.
+        '429':
+          description: Rate limit tercapai.
+  /auth/me:
+    get:
+      tags:
+      - Authentication
+      summary: Informasi akun yang sedang login
+      responses:
+        '200':
+          description: Informasi akun.
+        '401':
+          description: Token tidak valid atau kedaluwarsa.
+  /me:
+    get:
+      tags:
+      - Authentication
+      summary: Endpoint informasi akun kompatibilitas
+      deprecated: true
+      responses:
+        '200':
+          description: Informasi akun.
+        '401':
+          description: Token tidak valid.
+  /users:
+    get:
+      tags:
+      - Users
+      summary: Daftar pengguna khusus admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: q
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Daftar pengguna.
+        '401':
+          description: Belum login.
+        '403':
+          description: Hanya admin.
+  /users/{id}/role:
+    patch:
+      tags:
+      - Users
+      summary: Mengubah role pengguna khusus admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+      responses:
+        '200':
+          description: Role diperbarui.
+        '401':
+          description: Belum login.
+        '403':
+          description: Akses ditolak.
+        '404':
+          description: Pengguna tidak ditemukan.
+        '409':
+          description: Perubahan role ditolak.
+        '422':
+          description: Role tidak valid.
+  /tiket:
+    get:
+      tags:
+      - Tiket
+      summary: Daftar tiket
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - id
+          - nama_event
+          - tanggal
+          - harga
+          - kuota
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - ASC
+          - DESC
+      responses:
+        '200':
+          description: Daftar tiket.
+        '401':
+          description: Belum login.
+    post:
+      tags:
+      - Tiket
+      summary: Menambahkan tiket oleh admin atau panitia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TiketRequest'
+      responses:
+        '201':
+          description: Tiket dibuat.
+        '401':
+          description: Belum login.
+        '403':
+          description: Akses ditolak.
+        '409':
+          description: Kode tiket duplikat.
+        '422':
+          description: Data tidak valid.
+  /tiket/{id}:
+    get:
+      tags:
+      - Tiket
+      summary: Detail tiket
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Detail tiket.
+        '401':
+          description: Belum login.
+        '404':
+          description: Tiket tidak ditemukan.
+    put:
+      tags:
+      - Tiket
+      summary: Mengubah tiket
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TiketRequest'
+      responses:
+        '200':
+          description: Tiket diperbarui.
+        '401':
+          description: Belum login.
+        '403':
+          description: Tidak berhak mengubah tiket.
+        '404':
+          description: Tiket tidak ditemukan.
+        '409':
+          description: Kode tiket duplikat.
+        '422':
+          description: Data tidak valid.
+    delete:
+      tags:
+      - Tiket
+      summary: Menghapus tiket
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Tiket dihapus.
+        '401':
+          description: Belum login.
+        '403':
+          description: Akses ditolak.
+        '404':
+          description: Tiket tidak ditemukan.
+  /pemesanan:
+    get:
+      tags:
+      - Pemesanan
+      summary: Daftar pemesanan; pembeli hanya melihat miliknya
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Daftar pemesanan.
+        '401':
+          description: Belum login.
+        '403':
+          description: Akses ditolak.
+    post:
+      tags:
+      - Pemesanan
+      summary: Membuat pemesanan khusus pembeli
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PemesananRequest'
+      responses:
+        '201':
+          description: Pemesanan dibuat.
+        '401':
+          description: Belum login.
+        '403':
+          description: Hanya pembeli.
+        '404':
+          description: Tiket tidak ditemukan.
+        '409':
+          description: Kuota tidak mencukupi.
+        '422':
+          description: Data tidak valid.
+  /pemesanan/{id}:
+    get:
+      tags:
+      - Pemesanan
+      summary: Detail pemesanan milik pengguna atau seluruhnya untuk admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Detail pemesanan.
+        '401':
+          description: Belum login.
+        '403':
+          description: Bukan pemilik pesanan.
+        '404':
+          description: Pesanan tidak ditemukan.
+  /pemesanan/{id}/status:
+    put:
+      tags:
+      - Pemesanan
+      summary: Mengubah status pemesanan khusus admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusRequest'
+      responses:
+        '200':
+          description: Status diperbarui.
+        '401':
+          description: Belum login.
+        '403':
+          description: Hanya admin.
+        '404':
+          description: Pesanan tidak ditemukan.
+        '409':
+          description: Perubahan status ditolak.
+        '422':
+          description: Status tidak valid.
+  /pemesanan/{id}/qr:
+    get:
+      tags:
+      - Integrasi Eksternal
+      summary: Membuat QR Code pemesanan melalui QR Server
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: QR Code berhasil dibuat.
+        '401':
+          description: Belum login.
+        '403':
+          description: Bukan pemilik pesanan.
+        '404':
+          description: Pesanan tidak ditemukan.
+        '503':
+          description: QR Server tidak tersedia.
+  /weather:
+    get:
+      tags:
+      - Integrasi Eksternal
+      summary: Informasi cuaca kota melalui Open-Meteo
+      parameters:
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+        example: Semarang
+        description: Nama kota; jika tidak diisi, server menggunakan Semarang.
+      responses:
+        '200':
+          description: Data cuaca berhasil diperoleh dan diolah server.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: sukses
+                  pesan:
+                    type: string
+                    example: Data cuaca berhasil diambil
+                  data:
+                    type: object
+                    properties:
+                      lokasi:
+                        type: object
+                        properties:
+                          kota:
+                            type: string
+                            example: Semarang
+                          wilayah:
+                            type: string
+                            nullable: true
+                            example: Jawa Tengah
+                          negara:
+                            type: string
+                            nullable: true
+                            example: Indonesia
+                          latitude:
+                            type: number
+                            format: float
+                          longitude:
+                            type: number
+                            format: float
+                          zona_waktu:
+                            type: string
+                            nullable: true
+                      cuaca_sekarang:
+                        type: object
+                        description: 'Data current dari Open-Meteo: temperature_2m, relative_humidity_2m, apparent_temperature,
+                          is_day, precipitation, weather_code, wind_speed_10m, dan time.'
+                  sumber:
+                    type: string
+                    example: Open-Meteo
+        '503':
+          description: Layanan pencarian lokasi atau data cuaca tidak tersedia, atau respons eksternal tidak valid.
+        '404':
+          description: Kota atau lokasi tidak ditemukan.
+        '422':
+          description: Nama kota kosong atau melebihi 100 karakter.
+      security: []
+  /logs:
+    get:
+      tags:
+      - Log
+      summary: Daftar log khusus admin
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+      - name: status
+        in: query
+        schema:
+          type: integer
+      - name: username
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Daftar log.
+        '401':
+          description: Belum login.
+        '403':
+          description: Hanya admin.
+  /log:
+    get:
+      tags:
+      - Log
+      summary: Endpoint log kompatibilitas
+      deprecated: true
+      responses:
+        '200':
+          description: Daftar log.
+        '401':
+          description: Belum login.
+        '403':
+          description: Hanya admin.
+  /docs:
+    get:
+      tags:
+      - Dokumentasi
+      summary: Menampilkan Swagger UI
+      security: []
+      responses:
+        '200':
+          description: Halaman dokumentasi API.
+  /openapi.json:
+    get:
+      tags:
+      - Dokumentasi
+      summary: Mengambil spesifikasi OpenAPI dalam format JSON
+      security: []
+      responses:
+        '200':
+          description: Spesifikasi OpenAPI.

@@ -1,0 +1,19 @@
+
+# ============================================================
+# .htaccess - Konfigurasi Routing API Tiket Event
+# Mengarahkan URL API ke index.php agar URL lebih sederhana.
+# ============================================================
+
+# Mengaktifkan fitur URL Rewrite pada Apache.
+RewriteEngine On
+
+# Meneruskan header Authorization agar token JWT
+# dapat dibaca oleh PHP melalui HTTP_AUTHORIZATION.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Jika alamat yang diminta bukan file asli
+# dan bukan folder asli, arahkan ke index.php.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]

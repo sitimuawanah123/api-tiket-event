@@ -1,0 +1,558 @@
+﻿{
+  "info": {
+    "name": "API Tiket Event - UAS Teknologi Web Service",
+    "description": "Collection pengujian API Tiket Event menggunakan PHP, MySQL, JWT, Open-Meteo, dan QR Server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8001" },
+    { "key": "adminToken", "value": "" },
+    { "key": "panitiaToken", "value": "" },
+    { "key": "pembeliToken", "value": "" },
+    { "key": "tiketId", "value": "1" },
+    { "key": "pemesananId", "value": "1" },
+    { "key": "userId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register Pembeli",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Ana Test Postman\",\n  \"username\": \"anapostman01\",\n  \"email\": \"anapostman01@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Registrasi berhasil atau akun sudah terdaftar', function () {",
+                "    pm.expect([201, 409]).to.include(pm.response.code);",
+                "});",
+                "pm.test('Respons berupa JSON', function () { pm.response.to.be.json; });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login admin berhasil', function () { pm.response.to.have.status(200); });",
+                "const data = pm.response.json();",
+                "const token = data.token || data.data?.token || data.access_token;",
+                "pm.test('Token JWT tersedia', function () { pm.expect(token).to.be.a('string').and.not.empty; });",
+                "if (token) pm.collectionVariables.set('adminToken', token);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login Panitia",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"budi\",\n  \"password\": \"budi123\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login panitia berhasil', function () { pm.response.to.have.status(200); });",
+                "const data = pm.response.json();",
+                "const token = data.token || data.data?.token || data.access_token;",
+                "pm.test('Token JWT tersedia', function () { pm.expect(token).to.be.a('string').and.not.empty; });",
+                "if (token) pm.collectionVariables.set('panitiaToken', token);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login Pembeli",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"anatest99\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login pembeli berhasil', function () { pm.response.to.have.status(200); });",
+                "const data = pm.response.json();",
+                "const token = data.token || data.data?.token || data.access_token;",
+                "pm.test('Token JWT tersedia', function () { pm.expect(token).to.be.a('string').and.not.empty; });",
+                "if (token) pm.collectionVariables.set('pembeliToken', token);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Profil Saya",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Profil berhasil diakses', function () { pm.response.to.have.status(200); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Login dengan Password Salah",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password-salah\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login gagal ditolak', function () { pm.response.to.have.status(401); });"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Get Daftar Pengguna - Admin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/users?page=1&limit=10"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Admin dapat melihat pengguna', function () { pm.response.to.have.status(200); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Ubah Role Pengguna - Admin",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"panitia\"\n}"
+            },
+            "url": "{{baseUrl}}/users/{{userId}}/role"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Perubahan role diproses', function () { pm.expect([200, 404, 409]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Akses Daftar Pengguna - Pembeli (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pembeliToken}}" }],
+            "url": "{{baseUrl}}/users"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Pembeli ditolak mengakses daftar pengguna', function () { pm.response.to.have.status(403); });"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "3. Tiket",
+      "item": [
+        {
+          "name": "Get Semua Tiket",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pembeliToken}}" }],
+            "url": "{{baseUrl}}/tiket?page=1&limit=10"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Daftar tiket berhasil diakses', function () { pm.response.to.have.status(200); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Detail Tiket",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pembeliToken}}" }],
+            "url": "{{baseUrl}}/tiket/{{tiketId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Detail tiket ditemukan', function () { pm.expect([200, 404]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Tambah Tiket - Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_tiket\": \"POSTMAN01\",\n  \"nama_event\": \"Event Uji Postman\",\n  \"kategori\": \"Seminar\",\n  \"tanggal\": \"2027-12-20\",\n  \"lokasi\": \"Semarang\",\n  \"harga\": 50000,\n  \"kuota\": 100\n}"
+            },
+            "url": "{{baseUrl}}/tiket"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Tambah tiket berhasil atau kode sudah digunakan', function () { pm.expect([201, 409]).to.include(pm.response.code); });",
+                "if (pm.response.code === 201) {",
+                "  const d = pm.response.json();",
+                "  const id = d.id || d.data?.id || d.data?.tiket?.id;",
+                "  if (id) pm.collectionVariables.set('tiketId', String(id));",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Ubah Tiket - Admin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_tiket\": \"POSTMAN01\",\n  \"nama_event\": \"Event Uji Postman Diperbarui\",\n  \"kategori\": \"Seminar\",\n  \"tanggal\": \"2027-12-20\",\n  \"lokasi\": \"Semarang\",\n  \"harga\": 55000,\n  \"kuota\": 100\n}"
+            },
+            "url": "{{baseUrl}}/tiket/{{tiketId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Update tiket diproses', function () { pm.expect([200, 404, 422]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Tambah Tiket - Pembeli (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pembeliToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_tiket\": \"BUYER001\",\n  \"nama_event\": \"Percobaan Pembeli\",\n  \"kategori\": \"Seminar\",\n  \"tanggal\": \"2027-12-20\",\n  \"lokasi\": \"Semarang\",\n  \"harga\": 50000,\n  \"kuota\": 10\n}"
+            },
+            "url": "{{baseUrl}}/tiket"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Pembeli tidak boleh membuat tiket', function () { pm.response.to.have.status(403); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Hapus Tiket - Admin",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/tiket/{{tiketId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Penghapusan tiket diproses', function () { pm.expect([200, 404, 409]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "4. Pemesanan",
+      "item": [
+        {
+          "name": "Buat Pemesanan - Pembeli",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pembeliToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tiket_id\": 1,\n  \"jumlah\": 1\n}"
+            },
+            "url": "{{baseUrl}}/pemesanan"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Pemesanan berhasil atau tiket tidak tersedia', function () { pm.expect([201, 404, 422, 409]).to.include(pm.response.code); });",
+                "if (pm.response.code === 201) {",
+                "  const d = pm.response.json();",
+                "  const id = d.id || d.data?.id || d.data?.pemesanan?.id;",
+                "  if (id) pm.collectionVariables.set('pemesananId', String(id));",
+                "}"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Daftar Pemesanan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/pemesanan?page=1&limit=10"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Daftar pemesanan dapat diakses', function () { pm.response.to.have.status(200); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Detail Pemesanan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/pemesanan/{{pemesananId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Detail pemesanan ditemukan atau tidak tersedia', function () { pm.expect([200, 404]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Ubah Status Pemesanan - Admin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"dikonfirmasi\"\n}"
+            },
+            "url": "{{baseUrl}}/pemesanan/{{pemesananId}}/status"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Perubahan status diproses', function () { pm.expect([200, 404, 409, 422]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Generate QR Pemesanan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/pemesanan/{{pemesananId}}/qr"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('QR berhasil dibuat atau layanan tidak tersedia', function () { pm.expect([200, 404, 503]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "5. Third Party API dan Logs",
+      "item": [
+        {
+          "name": "Get Cuaca Semarang - Open-Meteo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/weather?city=Semarang"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('API cuaca berhasil atau menangani kegagalan layanan', function () { pm.expect([200, 404, 503]).to.include(pm.response.code); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Logs - Admin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/logs?page=1&limit=20"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Admin dapat melihat log API', function () { pm.response.to.have.status(200); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Get Logs - Pembeli (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pembeliToken}}" }],
+            "url": "{{baseUrl}}/logs"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Pembeli tidak boleh melihat log', function () { pm.response.to.have.status(403); });"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "6. Dokumentasi API",
+      "item": [
+        {
+          "name": "OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/openapi.json"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Dokumentasi OpenAPI tersedia', function () { pm.response.to.have.status(200); });",
+                "pm.test('Versi OpenAPI 3 tersedia', function () { pm.expect(pm.response.json().openapi).to.match(/^3\\./); });"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/docs"
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Halaman Swagger UI tersedia', function () { pm.response.to.have.status(200); });"
+              ]
+            }
+          }]
+        }
+      ]
+    }
+  ]
+}
